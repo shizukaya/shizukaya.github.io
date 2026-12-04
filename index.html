@@ -1,13 +1,586 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>たいとる</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shizukaya - CMS TOP</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icon CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 16px;
+            height: 16px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* 記事内HTMLスタイル定義 */
+        .article-content {
+            color: #334155;
+            line-height: 1.7;
+        }
+        .article-content h1 { font-size: 1.5rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.25rem; }
+        .article-content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 0.875rem; margin-bottom: 0.5rem; color: #1e293b; }
+        .article-content h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.75rem; margin-bottom: 0.375rem; }
+        .article-content p { margin-bottom: 0.75rem; }
+        .article-content ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; }
+        .article-content ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.75rem; }
+        .article-content blockquote { border-left: 4px solid #3b82f6; padding-left: 0.75rem; color: #64748b; font-style: italic; margin: 0.75rem 0; }
+        .article-content code { background-color: #f1f5f9; color: #0f172a; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; font-family: monospace; }
+        .article-content pre { background-color: #0f172a; color: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 0.75rem; }
+        .article-content pre code { background-color: transparent; color: inherit; padding: 0; }
+        .article-content a { color: #2563eb; text-decoration: underline; }
+        .article-content a:hover { color: #1d4ed8; }
+        .article-content img { max-width: 100%; height: auto; border-radius: 0.375rem; margin: 0.5rem 0; }
+        .article-content table { border-collapse: collapse; width: 100%; margin-bottom: 0.75rem; }
+        .article-content th, .article-content td { border: 1px solid #cbd5e1; padding: 0.375rem 0.75rem; text-align: left; }
+        .article-content th { background-color: #f8fafc; font-weight: 600; }
+    </style>
 </head>
-<body>
-てすと1<br>
-てすと2<br>
-てすと3<br>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- ヘッダー -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- ロゴ / タイトル -->
+                <div class="flex items-center space-x-3 cursor-pointer" id="brand-link">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-inner">
+                        <i class="fa-solid font-mono text-lg">&lt;/&gt;</i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight tracking-wide">shizukaya - CMS</h1>
+                        <p class="text-xs text-slate-400">shizukaya.github.io</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- サイドバー (検索・カテゴリ・タグ) -->
+            <aside class="lg:col-span-1 space-y-6">
+                
+                <!-- 検索ボックス -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">キーワード検索</h2>
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="記事内を検索..." class="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                        <button id="btn-clear-search" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- カテゴリツリー -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">カテゴリ階層</h2>
+                        <button id="btn-reset-cat" class="text-xs text-blue-600 hover:underline hidden">全表示</button>
+                    </div>
+                    <div id="category-tree" class="space-y-1 text-sm max-h-60 overflow-y-auto pr-1">
+                        <!-- JSで動的生成 -->
+                    </div>
+                </div>
+
+                <!-- タグクラウド -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">タグ一覧</h2>
+                        <button id="btn-reset-tag" class="text-xs text-blue-600 hover:underline hidden">全表示</button>
+                    </div>
+                    <div id="tag-cloud" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
+                        <!-- JSで動的生成 -->
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- メイン記事エリア -->
+            <section class="lg:col-span-3 space-y-4">
+                
+                <!-- コントロールバー -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">記事一覧</span>
+                    <span id="article-count" class="text-xs font-medium text-slate-700">0 件</span>
+                </div>
+
+                <!-- 記事一覧コンテナ -->
+                <div id="articles-container" class="space-y-4">
+                    <!-- JSで動的に記事カードが差し込まれます -->
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <p>shizukaya &copy; JavaScript Tab-Separated Values Lightweight CMS</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript アプリケーションロジック -->
+    <script>
+        // --- デフォルトのサンプルTSVデータ（5カラム構成） ---
+        const DEFAULT_TSV_DATA = `art-001\t2026/11/01\tCMS\tCMS\t<h2>データ読み込み中...</h2><p>読み込みが終わらない場合はリロードしてください。</p>`;
+
+        // --- アプリケーション状態 (State) ---
+        let articles = [];
+        let state = {
+            selectedCategoryPath: [], // e.g. ["プログラミング", "JavaScript"]
+            selectedTag: null,         // e.g. "Web開発"
+            searchQuery: "",           // 検索文字列
+            targetId: null             // URLクエリで受け取ったパーマリンクID
+        };
+
+        // --- DOM Elements ---
+        const articlesContainer = document.getElementById('articles-container');
+        const categoryTreeEl = document.getElementById('category-tree');
+        const tagCloudEl = document.getElementById('tag-cloud');
+        const articleCountEl = document.getElementById('article-count');
+        const searchInput = document.getElementById('search-input');
+        const btnClearSearch = document.getElementById('btn-clear-search');
+        const btnResetCat = document.getElementById('btn-reset-cat');
+        const btnResetTag = document.getElementById('btn-reset-tag');
+        const brandLink = document.getElementById('brand-link');
+
+        // --- 初期の起動処理 ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // URLパラメータ (?id=art-xxx) の解析
+            const urlParams = new URLSearchParams(window.location.search);
+            state.targetId = urlParams.get('id');
+
+            // 1. 初期表示
+            parseAndLoadTsv(DEFAULT_TSV_DATA);
+            setupEventListeners();
+
+            // 2. cms.txt を非同期読み込みし、成功したら描画を更新
+            fetch('cms.txt')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('cms.txt not found');
+                    }
+                    return response.text();
+                })
+                .then(text => {
+                    if (text.trim()) {
+                        parseAndLoadTsv(text);
+                    }
+                })
+                .catch(err => {
+                    console.log('cms.txt の読み込みをスキップし、埋め込みデータを維持します。', err);
+                });
+        });
+
+        // --- TSVパース関数 ---
+        function parseAndLoadTsv(rawText) {
+            const lines = rawText.split(/\r?\n/);
+            const parsedArticles = [];
+
+            lines.forEach((line, index) => {
+                if (!line.trim()) return;
+
+                const cols = line.split('\t');
+                
+                const id = (cols[0] || '').trim();
+                const date = (cols[1] || '').trim();
+                const rawCategories = (cols[2] || '').trim();
+                const rawTags = (cols[3] || '').trim();
+                const content = cols.slice(4).join('\t').trim();
+
+                if (index === 0 && (id.toLowerCase() === 'id' || date === '日付')) {
+                    return;
+                }
+
+                const categories = rawCategories
+                    ? rawCategories.split(',').map(c => c.trim()).filter(Boolean)
+                    : ['未分類'];
+
+                const tags = rawTags
+                    ? rawTags.split(',').map(t => t.trim()).filter(Boolean)
+                    : [];
+
+                parsedArticles.push({
+                    id: id || ('art-' + index + '-' + Date.now()),
+                    date: date || '日付不明',
+                    categories: categories,
+                    tags: tags,
+                    content: content || '<p class="text-slate-400 italic">内容なし</p>'
+                });
+            });
+
+            articles = parsedArticles;
+            renderApp();
+        }
+
+        // --- メインレンダリング関数 ---
+        function renderApp() {
+            // 1. フィルタリング処理
+            const filtered = filterArticles();
+
+            // 2. ソート処理 (常に日付の新しい順で固定)
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.date.replace(/\//g, '-'));
+                const dateB = new Date(b.date.replace(/\//g, '-'));
+                const timeA = isNaN(dateA.getTime()) ? 0 : dateA.getTime();
+                const timeB = isNaN(dateB.getTime()) ? 0 : dateB.getTime();
+
+                return timeB - timeA;
+            });
+
+            // 3. UI描画
+            renderArticles(filtered);
+            renderSidebarCategories();
+            renderSidebarTags();
+            
+            // 件数更新
+            articleCountEl.textContent = `${filtered.length} / ${articles.length} 件`;
+        }
+
+        // --- 記事フィルタリング論理 ---
+        function filterArticles() {
+            if (state.targetId) {
+                return articles.filter(art => art.id === state.targetId);
+            }
+
+            return articles.filter(art => {
+                if (state.selectedCategoryPath.length > 0) {
+                    if (art.categories.length < state.selectedCategoryPath.length) return false;
+                    for (let i = 0; i < state.selectedCategoryPath.length; i++) {
+                        if (art.categories[i] !== state.selectedCategoryPath[i]) {
+                            return false;
+                        }
+                    }
+                }
+
+                if (state.selectedTag) {
+                    if (!art.tags.includes(state.selectedTag)) {
+                        return false;
+                    }
+                }
+
+                if (state.searchQuery) {
+                    const q = state.searchQuery.toLowerCase();
+                    const inId = art.id.toLowerCase().includes(q);
+                    const inContent = art.content.toLowerCase().includes(q);
+                    const inCats = art.categories.some(c => c.toLowerCase().includes(q));
+                    const inTags = art.tags.some(t => t.toLowerCase().includes(q));
+                    const inDate = art.date.toLowerCase().includes(q);
+
+                    if (!inId && !inContent && !inCats && !inTags && !inDate) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+        }
+
+        // --- 記事リスト描画 ---
+        function renderArticles(articleList) {
+            if (articleList.length === 0) {
+                articlesContainer.innerHTML = `
+                    <div class="bg-white rounded-xl p-12 text-center border border-slate-200/80 shadow-sm">
+                        <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                        <h3 class="font-bold text-slate-700 text-base mb-1">該当する記事が見つかりません</h3>
+                        <p class="text-xs text-slate-500 mb-4">検索条件を変更するか、フィルターを解除してください。</p>
+                        <button onclick="resetAllFilters()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors">
+                            すべてのフィルターを解除
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            articlesContainer.innerHTML = articleList.map(art => {
+                const breadcrumbsHtml = createBreadcrumbHtml(art.categories);
+
+                const tagsHtml = art.tags.length > 0
+                    ? art.tags.map(t => `
+                        <button onclick="selectTag('${escapeJsString(t)}')" class="inline-flex items-center text-[11px] font-medium bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-600 px-2 py-0.5 rounded transition-colors">
+                            <i class="fa-solid fa-tag text-[9px] mr-1 opacity-60"></i>${escapeHtml(t)}
+                        </button>
+                    `).join('')
+                    : '';
+
+                // 直リンクURL作成
+                const linkUrl = `?id=${encodeURIComponent(art.id)}`;
+
+                return `
+                    <article class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden hover:shadow-md transition-shadow">
+                        <!-- 記事ヘッダー -->
+                        <div class="p-5 border-b border-slate-100 bg-slate-50/50">
+                            <!-- パンくず & ID・日付 -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <nav aria-label="Breadcrumb">
+                                    ${breadcrumbsHtml}
+                                </nav>
+                                <div class="flex items-center space-x-2 text-xs font-mono text-slate-400">
+                                    <a href="${linkUrl}" title="この記事の個別ページを開く" class="flex items-center bg-white px-2 py-1 rounded border border-slate-200/60 shadow-2xs hover:bg-blue-50 hover:text-blue-600 text-slate-600 transition-colors">
+                                        <i class="fa-solid fa-link text-slate-400 mr-1.5 text-[10px]"></i>
+                                        <span>#${escapeHtml(art.id)}</span>
+                                    </a>
+                                    <div class="flex items-center bg-white px-2 py-1 rounded border border-slate-200/60 shadow-2xs">
+                                        <i class="fa-regular fa-calendar text-slate-400 mr-1.5"></i>
+                                        <span>${escapeHtml(art.date)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- タグリスト -->
+                            ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-2">${tagsHtml}</div>` : ''}
+                        </div>
+
+                        <!-- 記事本文 -->
+                        <div class="p-5 sm:p-6 article-content">
+                            ${art.content}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // --- パンくずリスト HTML生成ヘルパー ---
+        function createBreadcrumbHtml(categories) {
+            let pathAcc = [];
+            let html = `<ol class="inline-flex items-center flex-wrap space-x-1 text-xs">`;
+            
+            html += `
+                <li class="inline-flex items-center">
+                    <button onclick="resetAllFilters()" class="text-slate-500 hover:text-blue-600 inline-flex items-center font-medium">
+                        <i class="fa-solid fa-house text-[10px] mr-1"></i>ホーム
+                    </button>
+                </li>
+            `;
+
+            categories.forEach((cat, index) => {
+                pathAcc.push(cat);
+                const pathStr = JSON.stringify(pathAcc).replace(/"/g, '&quot;');
+                
+                html += `
+                    <li>
+                        <div class="flex items-center text-slate-400">
+                            <i class="fa-solid fa-chevron-right text-[9px] mx-1"></i>
+                            <button onclick='selectCategoryPath(${pathStr})' class="hover:text-blue-600 font-medium ${index === categories.length - 1 ? 'text-slate-800 font-semibold' : 'text-slate-600'}">
+                                ${escapeHtml(cat)}
+                            </button>
+                        </div>
+                    </li>
+                `;
+            });
+
+            html += `</ol>`;
+            return html;
+        }
+
+        // --- サイドバー: カテゴリツリーの生成 ---
+        function renderSidebarCategories() {
+            const tree = {};
+
+            articles.forEach(art => {
+                let currentLevel = tree;
+                art.categories.forEach(cat => {
+                    if (!currentLevel[cat]) {
+                        currentLevel[cat] = { _count: 0, _children: {} };
+                    }
+                    currentLevel[cat]._count += 1;
+                    currentLevel = currentLevel[cat]._children;
+                });
+            });
+
+            btnResetCat.classList.toggle('hidden', state.selectedCategoryPath.length === 0);
+
+            if (Object.keys(tree).length === 0) {
+                categoryTreeEl.innerHTML = '<p class="text-xs text-slate-400 italic">カテゴリなし</p>';
+                return;
+            }
+
+            categoryTreeEl.innerHTML = buildCategoryTreeNodes(tree, []);
+        }
+
+        function buildCategoryTreeNodes(nodes, currentPath) {
+            let html = '<ul class="space-y-0.5 pl-2 border-l border-slate-100 ml-1">';
+            
+            Object.keys(nodes).forEach(catName => {
+                const node = nodes[catName];
+                const nextPath = [...currentPath, catName];
+                const isSelected = isPathEqual(state.selectedCategoryPath, nextPath);
+                const pathStr = JSON.stringify(nextPath).replace(/"/g, '&quot;');
+
+                html += `
+                    <li>
+                        <div class="flex items-center justify-between py-1 px-1.5 rounded-md hover:bg-slate-100 transition-colors ${isSelected ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600'}">
+                            <button onclick='selectCategoryPath(${pathStr})' class="flex items-center text-xs text-left truncate flex-grow mr-1">
+                                <i class="fa-regular fa-folder${isSelected ? '-open text-blue-600' : ' text-slate-400'} mr-1.5 text-xs"></i>
+                                <span class="truncate">${escapeHtml(catName)}</span>
+                            </button>
+                            <span class="text-[10px] font-mono bg-slate-100 text-slate-400 px-1.5 py-0.2 rounded-full">${node._count}</span>
+                        </div>
+                        ${Object.keys(node._children).length > 0 ? buildCategoryTreeNodes(node._children, nextPath) : ''}
+                    </li>
+                `;
+            });
+
+            html += '</ul>';
+            return html;
+        }
+
+        // --- サイドバー: タグクラウドの生成 ---
+        function renderSidebarTags() {
+            const tagCounts = {};
+            articles.forEach(art => {
+                art.tags.forEach(t => {
+                    tagCounts[t] = (tagCounts[t] || 0) + 1;
+                });
+            });
+
+            btnResetTag.classList.toggle('hidden', !state.selectedTag);
+
+            const sortedTags = Object.keys(tagCounts).sort((a, b) => tagCounts[b] - tagCounts[a]);
+
+            if (sortedTags.length === 0) {
+                tagCloudEl.innerHTML = '<p class="text-xs text-slate-400 italic">タグなし</p>';
+                return;
+            }
+
+            tagCloudEl.innerHTML = sortedTags.map(tag => {
+                const isSelected = state.selectedTag === tag;
+                return `
+                    <button onclick="selectTag('${escapeJsString(tag)}')" class="inline-flex items-center text-xs px-2 py-1 rounded-md transition-all ${isSelected ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        <span>#${escapeHtml(tag)}</span>
+                        <span class="ml-1 text-[10px] opacity-75 font-mono">(${tagCounts[tag]})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // --- イベントハンドラ・アクション ---
+        function setupEventListeners() {
+            // 検索入力
+            searchInput.addEventListener('input', (e) => {
+                state.targetId = null;
+                state.searchQuery = e.target.value.trim();
+                btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+                renderApp();
+            });
+
+            btnClearSearch.addEventListener('click', clearSearchInput);
+
+            // フィルターリセットボタン
+            btnResetCat.addEventListener('click', resetCategoryFilter);
+            btnResetTag.addEventListener('click', resetTagFilter);
+            brandLink.addEventListener('click', resetAllFilters);
+        }
+
+        // --- フィルター操作関数 ---
+        function selectCategoryPath(pathArray) {
+            state.targetId = null;
+            state.selectedCategoryPath = pathArray;
+            renderApp();
+        }
+
+        function resetCategoryFilter() {
+            state.selectedCategoryPath = [];
+            renderApp();
+        }
+
+        function selectTag(tagName) {
+            state.targetId = null;
+            if (state.selectedTag === tagName) {
+                state.selectedTag = null;
+            } else {
+                state.selectedTag = tagName;
+            }
+            renderApp();
+        }
+
+        function resetTagFilter() {
+            state.selectedTag = null;
+            renderApp();
+        }
+
+        function clearSearchInput() {
+            searchInput.value = '';
+            state.searchQuery = '';
+            btnClearSearch.classList.add('hidden');
+            renderApp();
+        }
+
+        function resetAllFilters() {
+            state.targetId = null;
+            state.selectedCategoryPath = [];
+            state.selectedTag = null;
+            state.searchQuery = '';
+            searchInput.value = '';
+            btnClearSearch.classList.add('hidden');
+            
+            if (window.history.pushState) {
+                const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+                window.history.pushState({path: newUrl}, '', newUrl);
+            }
+            
+            renderApp();
+        }
+
+        // --- ユーティリティ ---
+        function isPathEqual(pathA, pathB) {
+            if (pathA.length !== pathB.length) return false;
+            return pathA.every((val, idx) => val === pathB[idx]);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeJsString(str) {
+            if (!str) return '';
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+    </script>
 </body>
 </html>
