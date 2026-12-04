@@ -1,0 +1,5 @@
+soft-001	2026/08/11	ソフトウェア	通信,サーバーレス,JavaScript	<h2>音響カプラで通信する</h2><a href="https://github.com/shizukaya/AcousticCoupler">AcousticCoupler</a><br><p>Wi-FiやLANケーブルで繋がっていない端末同士でもスピーカーとマイクで通信します。</p>
+soft-002	2026/08/22	ソフトウェア	DB,VB.NET	<h2>SQL風に固定長テーブルにアクセス</h2><a href="https://github.com/shizukaya/SimpleDataAccessSystem">SimpleDataAccessSystem</a><br><p>固定長にダイレクトアクセスするので読み込みが早いです。</p>
+soft-003	2026/11/21	ソフトウェア	P2P,サーバーレス,Mail,VB.NET	<h2>P2Pで直接相手とメッセージを送受信</h2><a href="https://github.com/shizukaya/PeerMail">PeerMail</a><br><p>サーバーを経由せずに相手の端末に直接メッセージを送るのでサーバーダウンやアカウントBANの心配がありません。</p>
+soft-004	2026/12/01	ソフトウェア	インタプリタ,疑似言語,VB.NET	<h2>BASIC風スクリプト</h2><a href="https://github.com/shizukaya/vbvb">Virtual Basic On Visual Basic</a><br><p>Visual Basicの上で稼働する疑似Basicのインタプリタ言語です。コマンドラインバッチやショートカットから呼び出してフォーム画面を表示できます。</p>
+soft-005	2026/12/03	ソフトウェア	通信,JavaScript	<h2>バイナリファイルを半角カナを含んだ128文字の1バイト文字に変換します</h2><a href="https://github.com/shizukaya/Base128">Base128</a><br><p>英数字の国ではBase64が普通ですが日本には半角カナがあるのでBase128に拡張しました。シフトJISの掲示板で使えます。</p>
